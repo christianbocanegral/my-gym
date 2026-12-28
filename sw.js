@@ -1,5 +1,5 @@
 // Cambia la versión cada vez que publiques cambios.
-const CACHE = 'migym-2';
+const CACHE = 'migym-3';
 const FILES = ['./', './index.html', './styles.css', './app.js', './parser.js', './logic.js', './pdf.min.mjs',
   './pdf.worker.min.mjs', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

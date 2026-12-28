@@ -58,3 +58,20 @@ export function suggest(last, ex, step) {
     return { text: `Quedaste abajo de ${lo} reps: prueba con ${Math.max(0, top - step)} lb` };
   return { text: `${top ? `Quédate en ${top} lb` : 'Peso corporal'} y busca llegar a ${hi} reps en las ${ex.sets} series` };
 }
+
+// Fechas locales (no UTC) y semanas de lunes a domingo.
+export const dayKey = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+export const monday = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+export function weekStats(sessions, goal, now = new Date()) {
+  const weeks = new Map();
+  sessions.forEach(s => {
+    const k = dayKey(monday(s.date));
+    weeks.set(k, (weeks.get(k) || new Set()).add(dayKey(s.date)));
+  });
+  const d = monday(now), count = () => weeks.get(dayKey(d))?.size || 0;
+  const done = count();
+  let streak = done >= goal ? 1 : 0;
+  // La semana en curso no rompe la racha mientras no termine.
+  for (d.setDate(d.getDate() - 7); count() >= goal; d.setDate(d.getDate() - 7)) streak++;
+  return { done, streak };
+}
